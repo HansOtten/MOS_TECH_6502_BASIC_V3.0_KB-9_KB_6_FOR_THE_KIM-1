@@ -1,5 +1,7 @@
 # MOS TECH 6502 BASIC V3.0 aka KB-6 and KB-9
 
+For the KIM-1 with at least 12KB RAM above $2000 and a TTY terminal.
+
 KB-6 has a 6 digit precision, KB-9 has 9 digits. 
 
 # Improvements over the original KB-9 V1.1 
