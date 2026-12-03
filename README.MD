@@ -7,7 +7,7 @@ KB-6 has a 6 digit precision, KB-9 has 9 digits.
 - Cold start at $2000
 - Warm start at $2003, BASIC program still in memory
 - Can be restarted after a reset, no more removing the startup code at the end of the program.
-- The question Want SIN-ATN=COS is gone, always present.
+- The question Want SIN-ATN-COS is gone, always present.
 - GET works.
 - Backspace works.
 - ROR instruction inserted for speedup and less room.
