@@ -15,7 +15,7 @@ KB-6 has a 6 digit precision, KB-9 has 9 digits.
 - ROR instruction inserted for speedup and less room.
 - Stack and decimal flag reset at start.
 
-One source file, a mixture of the original MICOSOFT code and the reconstruction of Michael Steyl (pagetable.com)
+One source file, a mixture of the original MICROSOFT code and the reconstruction of Michael Steyl (pagetable.com)
 Can be assembled with a simple MOS Technology syntax assembler such as ptasm. 
 
 # Derived from:
