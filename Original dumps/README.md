@@ -36,7 +36,6 @@ My tape collection is the origin of many programs that are now available and can
 
 Another place it showed up is the excellent [Create your own Version of Microsoft BASIC for 6502](https://www.pagetable.com/36) by Michael Steil: a disassembled, commented and rebuildable source of many early Microsoft BASICs for the 6502, including my KIM-1 KB-9.
 
-Derivatives of KB-9 V1.1 were now easy to make, [so V1.2 and V2.0 are now the best versions to run on the KIM-1.](http://retro.hansotten.nl/6502-sbc/kim-1-manuals-and-software/kim-1-software/microsoft-kb-9-basic/kb-9-downloads/)
 
 **2026, a second dump of KB-9!**
 
@@ -47,8 +46,6 @@ Until this summer! My friend Gerben Voort found an Elektor Junior, and with it c
 ![KB-9 tape serial number 233](KB9%20v1.1%20101/kb9%20sn233.jpg)
 
 The label states $2000-$437D, which is larger than my original version. Is that a different version?
-
-![Extra page in the KB-9 manual](http://retro.hansotten.nl/wp-content/uploads/2026/11/short-page-2-1024x541.jpg)
 
 The manual has an extra page I had not seen before! Hypertape support? This must be a later version than mine? But the start location is the same as the original if you do not want Hypertape?
 
