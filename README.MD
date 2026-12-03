@@ -1,4 +1,4 @@
-#MOS TECH 6502 BASIC V3.0 aka KB-6 and KB-9
+# MOS TECH 6502 BASIC V3.0 aka KB-6 and KB-9
 
 KB-6 has a 6 digit precision, KB-9 has 9 digits. 
 
@@ -16,7 +16,7 @@ KB-6 has a 6 digit precision, KB-9 has 9 digits.
 One source file, a mixture of the original MICOSOFT code and the reconstruction of Michael Steyl (pagetable.com)
 Can be assembled with a simple MOS Technology syntax assembler such as ptasm. 
 
-#Derived from:
+# Derived from:
 https://github.com/microsoft/BASIC-M6502/blob/main/m6502.asm
 https://github.com/mist64/msbasic
 
