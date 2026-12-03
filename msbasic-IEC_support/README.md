@@ -1,3 +1,7 @@
+# KB-9 with IEC load and save support.
+with Convert8bithex crossplatform to create a papertape file.
+Original Eduardo Casino
+
 # Microsoft BASIC for 6502
 
 This is a single integrated assembly source tree that can generate nine different versions of Microsoft BASIC for 6502.
