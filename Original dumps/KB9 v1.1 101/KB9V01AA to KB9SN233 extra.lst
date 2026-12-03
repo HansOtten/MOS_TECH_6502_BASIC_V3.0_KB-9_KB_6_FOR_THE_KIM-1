@@ -1,0 +1,193 @@
+0001   0000             ; changes in KB901AA to KB9SN233
+0002   0000             ;
+0003   0000             ; Hans Otten, 2026
+0004   0000             ; 
+0005   0000             ; Changes are:
+0006   0000             ; - BEQ/BNE bug fixed 
+0007   0000             ; - hypertape instaed of KIM-1 monitor SAVE option added 
+0008   0000             ;;
+0009   0000             ; From pagetable:
+0010   0000             ; BUG: The beq/bne L2AF8 below is supposed
+0011   0000             ; to be always taken. For this to happen,
+0012   0000             ; the last load must be a 0 for beq
+0013   0000             ; and != 0 for bne. The original Microsoft
+0014   0000             ; code had ldx/ldy/bne here, which was only
+0015   0000             ; correct for a non-ZP INPUTBUFFER. Commodore
+0016   0000             ; fixed it in CBMBASIC V1 by swapping the
+0017   0000             ; ldx and the ldy. It was broken on KIM,
+0018   0000             ; but okay on APPLE and CBM2, because
+0019   0000             ; these used a non-ZP INPUTBUFFER.
+0020   0000             ; Microsoft fixed this somewhere after KIM
+0021   0000             ; and before MICROTAN, by using beq instead
+0022   0000             ; of bne in the ZP case.
+0023   0000             ; 
+0024   0000             ;   D0 -> F0   BNE -> BEQ 
+0025   0000             ;   
+0026   2AEE             			  .ORG $2AEE
+0027   2AEE F0          			  .BYTE	$F0		; BEQ patch
+0028   2AEF             ; 
+0029   2AEF             ; added install routines
+0030   2AEF             ;
+0031   4261             			  .ORG $4261
+0032   4261             ; 			  
+0033   4261             ; Add hypertape instead of KIM monitor to save files
+0034   4261             ;		  
+0035   4261             ; hypertape to copy to $0200 or $0300
+0036   4261             ;
+0037   4261             ; same as hypertape in First Book of KIM , template to patch and move
+0038   4261             ;
+0039   4261             ; note this has to be exactly at location $4261 for the patches below to work
+0040   4261             ; this should be relative instead of absolute
+0041   4261             ;
+0042   4261 A9 AD       L4261         LDA #$AD
+0043   4263 8D EC 17                  STA $17EC
+0044   4266 20 32 19                  JSR $1932
+0045   4269 A9 27                     LDA #$27
+0046   426B 85 F5                     STA $F5
+0047   426D A9 BF                     LDA #$BF
+0048   426F 8D 43 17                  STA $1743
+0049   4272 A2 FF                     LDX #$FF
+0050   4274 A9 16                     LDA #$16
+0051   4276 20 61 02                  JSR $0261
+0052   4279 A9 2A                     LDA #$2A
+0053   427B 20 88 02                  JSR $0288
+0054   427E AD F9 17                  LDA $17F9
+0055   4281 20 70 02                  JSR $0270
+0056   4284 AD F5 17                  LDA $17F5
+0057   4287 20 6D 02                  JSR $026D
+0058   428A AD F6 17                  LDA $17F6
+0059   428D 20 6D 02                  JSR $026D
+0060   4290 20 EC 17    L4290         JSR $17EC
+0061   4293 20 6D 02                  JSR $026D
+0062   4296 20 EA 19                  JSR $19EA
+0063   4299 AD ED 17                  LDA $17ED
+0064   429C CD F7 17    L429C         CMP $17F7
+0065   429F AD EE 17                  LDA $17EE
+0066   42A2 ED F8 17                  SBC $17F8
+0067   42A5 90 E9                     BCC L4290
+0068   42A7 A9 2F                     LDA #$2F
+0069   42A9 20 88 02                  JSR $0288
+0070   42AC AD E7 17                  LDA $17E7
+0071   42AF 20 70 02                  JSR $0270
+0072   42B2 AD E8 17                  LDA $17E8
+0073   42B5 20 70 02                  JSR $0270
+0074   42B8 A2 02                     LDX #$02
+0075   42BA A9 04                     LDA #$04
+0076   42BC 20 61 02                  JSR $0261
+0077   42BF 4C C2 02                  JMP $02C2
+0078   42C2 86 F1                     STX $F1
+0079   42C4 48          L42C4         PHA
+0080   42C5 20 88 02                  JSR $0288
+0081   42C8 68                        PLA
+0082   42C9 C6 F1                     DEC $F1
+0083   42CB D0 F7                     BNE L42C4
+0084   42CD 60                        RTS
+0085   42CE             
+0086   42CE 20 4C 19                  JSR $194C
+0087   42D1 48                        PHA
+0088   42D2 4A                        LSR A
+0089   42D3 4A                        LSR A
+0090   42D4 4A                        LSR A
+0091   42D5 4A                        LSR A
+0092   42D6 20 7D 02                  JSR $027D
+0093   42D9 68                        PLA
+0094   42DA 20 7D 02                  JSR $027D
+0095   42DD 60                        RTS
+0096   42DE 29 0F                     AND #$0F
+0097   42E0 C9 0A                     CMP #$0A
+0098   42E2 18                        CLC
+0099   42E3 30 02                     BMI L42E7
+0100   42E5 69 07                     ADC #$07
+0101   42E7 69 30       L42E7         ADC #$30
+0102   42E9 A0 07                     LDY #$07
+0103   42EB 84 F2                     STY $F2
+0104   42ED A0 02       L42ED         LDY #$02
+0105   42EF 84 F3                     STY $F3
+0106   42F1 BE BE 02    L42F1         LDX $02BE,Y
+0107   42F4 48                        PHA
+0108   42F5 2C 47 17    L42F5         BIT $1747
+0109   42F8 10 FB                     BPL L42F5
+0110   42FA B9 BF 02                  LDA $02BF,Y
+0111   42FD 8D 44 17                  STA $1744
+0112   4300 A5 F5                     LDA $F5
+0113   4302 49 80                     EOR #$80
+0114   4304 8D 42 17                  STA $1742
+0115   4307 85 F5                     STA $F5
+0116   4309 CA                        DEX
+0117   430A D0 E9                     BNE L42F5
+0118   430C 68                        PLA
+0119   430D C6 F3                     DEC $F3
+0120   430F F0 05                     BEQ L4316
+0121   4311 30 07                     BMI L431A
+0122   4313 4A                        LSR A
+0123   4314 90 DB                     BCC L42F1
+0124   4316 A0 00       L4316         LDY #$00
+0125   4318 F0 D7                     BEQ L42F1
+0126   431A C6 F2       L431A         DEC $F2
+0127   431C 10 CF                     BPL L42ED
+0128   431E 60                        RTS
+0129   431F 02 C3 03 7E HTAB    		.BYTE   $02, $C3, $03, $7E ;02BE 02 C3 03 7E
+0130   4323 20 8C 1E           		  JSR $1E8C
+0131   4326 58          			  CLI
+0132   4327 60          			  RTS
+0133   4328             			  ;
+0134   4328             ; end of hypertape
+0135   4328             ;
+0136   4328             
+0137   4328             ; move hyper tape to 0200 or 0300
+0138   4328             				
+0139   4328 A2 00       MOVE          LDX #$00
+0140   432A BD 61 42    L432A         LDA $4261,X
+0141   432D 9D 00 02                  STA $0200,X
+0142   4330 E8                        INX
+0143   4331 E0 C7                     CPX #$C7
+0144   4333 D0 F5                     BNE L432A
+0145   4335 A9 20                     LDA #$20
+0146   4337 8D 5C 27                  STA $275C
+0147   433A 4C 65 40                  JMP $4065		; old cold start of Basic
+0148   433D             
+0149   433D             
+0150   433D A9 02                     LDA #$02		; hypertape at $0200
+0151   433F 4C 44 43                  JMP L4344
+0152   4342             ;			  
+0153   4342 A9 03                     LDA #$03		; hypertape at $0300
+0154   4344             ; 			  
+0155   4344 8D 5E 27    L4344         STA $275E		; patch page number in high Basic call (which was $1800)
+0156   4347 8D 2F 43                  STA $432F		; patch page nummer in move routine
+0157   434A             ;
+0158   434A             ; patch hypertape with page number ;
+0159   434A             ;			  
+0160   434A 8D 78 42                  STA $4278
+0161   434D 8D 7D 42                  STA $427D
+0162   4350 8D 83 42                  STA $4283
+0163   4353 8D 89 42                  STA $4289
+0164   4356 8D 8F 42                  STA $428F
+0165   4359 8D 95 42                  STA $4295
+0166   435C 8D AB 42                  STA $42AB
+0167   435F 8D B1 42                  STA $42B1
+0168   4362 8D B7 42                  STA $42B7
+0169   4365 8D BE 42                  STA $42BE
+0170   4368 8D C7 42                  STA $42C7
+0171   436B 8D D8 42                  STA $42D8
+0172   436E 8D DC 42                  STA $42DC
+0173   4371 8D F3 42                  STA $42F3
+0174   4374 8D FC 42                  STA $42FC
+0175   4377 8D C1 42                  STA $42C1
+0176   437A 4C 28 43                  JMP MOVE			; move hypertape to 0200 or 0300
+0177   437D             ; 
+0178   437D             ; unused byte, added to dump being one too many
+0179   437D             ;			  
+0180   437D 83          			  .BYTE $83
+0181   437E              
+0182   437E             			  .END
+
+
+Label        Value      Label        Value      Label        Value
+------------------      ------------------      ------------------
+HTAB          431F      L4261         4261      L4290         4290      
+L429C         429C      L42C4         42C4      L42E7         42E7      
+L42ED         42ED      L42F1         42F1      L42F5         42F5      
+L4316         4316      L431A         431A      L432A         432A      
+L4344         4344      MOVE          4328      
+
+tasm: Number of errors = 0

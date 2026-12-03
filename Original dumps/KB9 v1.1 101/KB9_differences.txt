@@ -1,0 +1,257 @@
+; KIM-1 MICROSOFT BASIC - differences between two tape versions
+;
+; KB9V01AA.BIN   8816 bytes, $2000-$426F  (KB9V01A.WAV, recorded 2004)
+; KB9-9086.BIN   9086 bytes, $2000-$437D  (tape KB9, 3 recordings
+;                combined, checksum OK)
+;
+; In the 8816 bytes both files have in common, only 3 bytes differ.
+; The newer file adds a HYPERTAPE save routine with an installer in
+; place of 15 leftover bytes at the end of the older file.
+;
+;  $2AEE  D0 -> F0   BNE -> BEQ  (code)
+;  $41CC  49 -> 69   "I" -> "i"  in "WANT SIN-COS-TAN-ATN"
+;  $4261  15 leftover bytes -> HYPERTAPE + installer (285 bytes)
+;         inside it $431E holds $40 (RTI) where $60 (RTS) belongs
+;
+; Note: all three single byte differences ($2AEE, $41CC and $431E)
+; are a change of bit 5 only. The RTI at $431E would crash HYPERTAPE,
+; and the BEQ at $2AEE changes BASIC. All three recordings of the
+; tape agree on these bytes, so they are on the tape: most likely a
+; faulty RAM bit 5 in the KIM-1 that saved this copy, not intended
+; changes. The intended content is probably KB9V01A plus HYPERTAPE
+; with an RTS at $431E.
+;
+; Each version is shown as a TASM32 / PTASM source block with .ORG;
+; every block assembles to exactly the bytes of its file (checked).
+; Comments show address and object bytes. Labels are added names.
+
+;==================================================================
+; 1. $2AEE  BNE -> BEQ
+;==================================================================
+; Y is 0 here (LDY #$00), so the zero flag is always set:
+;   KB9V01A : BNE is never taken, $2AF0-$2AF7 is executed
+;   KB9-9086: BEQ is always taken, $2AF0-$2AF7 is skipped
+
+;--- KB9V01AA.BIN
+        .ORG    $2ADC
+        JSR     $00C6        ;2ADC 20 C6 00
+        BNE     $2AFC        ;2ADF D0 1B
+        BIT     $12          ;2AE1 24 12
+        BVC     $2AF0        ;2AE3 50 0B
+        JSR     $1E5A        ;2AE5 20 5A 1E
+        STA     $1B          ;2AE8 85 1B
+        LDX     #$1A         ;2AEA A2 1A
+        LDY     #$00         ;2AEC A0 00
+        BNE     $2AF8        ;2AEE D0 08  <--
+        BMI     $2B63        ;2AF0 30 71
+        JSR     $2A38        ;2AF2 20 38 2A
+        JSR     $2AB0        ;2AF5 20 B0 2A
+        STX     $C7          ;2AF8 86 C7
+        STY     $C8          ;2AFA 84 C8
+        JSR     $00C0        ;2AFC 20 C0 00
+
+;--- KB9-9086.BIN
+        .ORG    $2ADC
+        JSR     $00C6        ;2ADC 20 C6 00
+        BNE     $2AFC        ;2ADF D0 1B
+        BIT     $12          ;2AE1 24 12
+        BVC     $2AF0        ;2AE3 50 0B
+        JSR     $1E5A        ;2AE5 20 5A 1E
+        STA     $1B          ;2AE8 85 1B
+        LDX     #$1A         ;2AEA A2 1A
+        LDY     #$00         ;2AEC A0 00
+        BEQ     $2AF8        ;2AEE F0 08  <-- BEQ
+        BMI     $2B63        ;2AF0 30 71
+        JSR     $2A38        ;2AF2 20 38 2A
+        JSR     $2AB0        ;2AF5 20 B0 2A
+        STX     $C7          ;2AF8 86 C7
+        STY     $C8          ;2AFA 84 C8
+        JSR     $00C0        ;2AFC 20 C0 00
+
+;==================================================================
+; 2. $41CC  "WANT SIN-COS-TAN-ATN" prompt
+;==================================================================
+
+;--- KB9V01AA.BIN
+        .ORG    $41C6
+        .TEXT   "WANT SIN-COS-TAN-ATN" ;41C6
+        .BYTE   $00          ;41DA
+
+;--- KB9-9086.BIN
+        .ORG    $41C6
+        .TEXT   "WANT SiN-COS-TAN-ATN" ;41C6  $41CC = $69
+        .BYTE   $00          ;41DA
+
+;==================================================================
+; 3. End of the program, after "...MICROSOFT CO." + CR LF + $00
+;==================================================================
+
+;--- KB9V01AA.BIN: 15 bytes after the end of BASIC (left over in
+;    memory, saved because the end address was set higher)
+        .ORG    $4261
+        .BYTE   $08, $29, $25, $20, $60, $2A, $E5, $E4 ;4261
+        .BYTE   $20, $66, $24, $65, $AC, $04, $A4 ;4269
+
+;--- KB9-9086.BIN: HYPERTAPE (stored at $4261-$4327, runs at $0200
+;    or $0300) and an installer at $4328-$437D.
+;
+; BASIC SAVE (same in both versions) ends with
+;    275C  4C 00 18   JMP DUMPT    (KIM-1 monitor tape save)
+; The installer copies HYPERTAPE to page 2 and changes $275C to $20,
+; turning the JMP into a JSR. Entered at INST2 ($433D) or INST3
+; ($4342) it first sets every page reference in the block, the copy
+; target and SAVE's target high byte ($275E) to $02 or $03, so SAVE
+; calls HYPERTAPE at $0200 or $0300. Then it starts BASIC ($4065).
+; Entered at INSTAL ($4328) directly, $275E stays $18: SAVE then does
+; JSR DUMPT, the normal KIM-1 tape save.
+;
+; HYPERTAPE writes the KIM-1 tape format: 255 SYNC, "*", ID, start
+; address, data as hex characters, "/", checksum, 2 EOT. The timer
+; table HTAB gives 2 half cycles of 2400 Hz and 3 half cycles of
+; 3600 Hz per unit: HYPERTAPE 6x speed.
+
+SBD     .EQU    $1742        ;KIM-1 port B data (PB7 = tape out)
+PBDD    .EQU    $1743        ;port B direction
+CLK1T   .EQU    $1744        ;timer, divide by 1
+CLKRDI  .EQU    $1747        ;timer status
+CHKL    .EQU    $17E7        ;checksum low
+CHKH    .EQU    $17E8        ;checksum high
+VEB     .EQU    $17EC        ;volatile execution block
+SAL     .EQU    $17F5        ;start address low
+SAH     .EQU    $17F6        ;start address high
+EAL     .EQU    $17F7        ;end address low
+EAH     .EQU    $17F8        ;end address high
+ID      .EQU    $17F9        ;tape ID
+DUMPT   .EQU    $1800        ;monitor: save to tape
+INTVEB  .EQU    $1932        ;monitor: set up VEB
+CHKT    .EQU    $194C        ;monitor: add to checksum
+INCVEB  .EQU    $19EA        ;monitor: next address in VEB
+INIT1   .EQU    $1E8C        ;monitor: init I/O
+
+        .ORG    $0200
+HYPER   LDA     #$AD         ;0200 A9 AD
+        STA     VEB          ;0202 8D EC 17
+        JSR     INTVEB       ;0205 20 32 19
+        LDA     #$27         ;0208 A9 27
+        STA     $F5          ;020A 85 F5
+        LDA     #$BF         ;020C A9 BF
+        STA     PBDD         ;020E 8D 43 17
+        LDX     #$FF         ;0211 A2 FF
+        LDA     #$16         ;0213 A9 16
+        JSR     OUTN         ;0215 20 61 02
+        LDA     #$2A         ;0218 A9 2A
+        JSR     OUTCH        ;021A 20 88 02
+        LDA     ID           ;021D AD F9 17
+        JSR     OUTHEX       ;0220 20 70 02
+        LDA     SAL          ;0223 AD F5 17
+        JSR     OUTCK        ;0226 20 6D 02
+        LDA     SAH          ;0229 AD F6 17
+        JSR     OUTCK        ;022C 20 6D 02
+HYDATA  JSR     VEB          ;022F 20 EC 17
+        JSR     OUTCK        ;0232 20 6D 02
+        JSR     INCVEB       ;0235 20 EA 19
+        LDA     $17ED        ;0238 AD ED 17
+        CMP     EAL          ;023B CD F7 17
+        LDA     $17EE        ;023E AD EE 17
+        SBC     EAH          ;0241 ED F8 17
+        BCC     HYDATA       ;0244 90 E9
+        LDA     #$2F         ;0246 A9 2F
+        JSR     OUTCH        ;0248 20 88 02
+        LDA     CHKL         ;024B AD E7 17
+        JSR     OUTHEX       ;024E 20 70 02
+        LDA     CHKH         ;0251 AD E8 17
+        JSR     OUTHEX       ;0254 20 70 02
+        LDX     #$02         ;0257 A2 02
+        LDA     #$04         ;0259 A9 04
+        JSR     OUTN         ;025B 20 61 02
+        JMP     HYEND        ;025E 4C C2 02
+OUTN    STX     $F1          ;0261 86 F1
+OUTN1   PHA                  ;0263 48
+        JSR     OUTCH        ;0264 20 88 02
+        PLA                  ;0267 68
+        DEC     $F1          ;0268 C6 F1
+        BNE     OUTN1        ;026A D0 F7
+        RTS                  ;026C 60
+OUTCK   JSR     CHKT         ;026D 20 4C 19
+OUTHEX  PHA                  ;0270 48
+        LSR     A            ;0271 4A
+        LSR     A            ;0272 4A
+        LSR     A            ;0273 4A
+        LSR     A            ;0274 4A
+        JSR     OUTNIB       ;0275 20 7D 02
+        PLA                  ;0278 68
+        JSR     OUTNIB       ;0279 20 7D 02
+        RTS                  ;027C 60
+OUTNIB  AND     #$0F         ;027D 29 0F
+        CMP     #$0A         ;027F C9 0A
+        CLC                  ;0281 18
+        BMI     OUTNB1       ;0282 30 02
+        ADC     #$07         ;0284 69 07
+OUTNB1  ADC     #$30         ;0286 69 30
+OUTCH   LDY     #$07         ;0288 A0 07
+        STY     $F2          ;028A 84 F2
+OUTCH1  LDY     #$02         ;028C A0 02
+        STY     $F3          ;028E 84 F3
+OUTCH2  LDX     HTAB,Y       ;0290 BE BE 02
+        PHA                  ;0293 48
+OUTCH3  BIT     CLKRDI       ;0294 2C 47 17
+        BPL     OUTCH3       ;0297 10 FB
+        LDA     HTAB+1,Y     ;0299 B9 BF 02
+        STA     CLK1T        ;029C 8D 44 17
+        LDA     $F5          ;029F A5 F5
+        EOR     #$80         ;02A1 49 80
+        STA     SBD          ;02A3 8D 42 17
+        STA     $F5          ;02A6 85 F5
+        DEX                  ;02A8 CA
+        BNE     OUTCH3       ;02A9 D0 E9
+        PLA                  ;02AB 68
+        DEC     $F3          ;02AC C6 F3
+        BEQ     OUTCH4       ;02AE F0 05
+        BMI     OUTCH5       ;02B0 30 07
+        LSR     A            ;02B2 4A
+        BCC     OUTCH2       ;02B3 90 DB
+OUTCH4  LDY     #$00         ;02B5 A0 00
+        BEQ     OUTCH2       ;02B7 F0 D7
+OUTCH5  DEC     $F2          ;02B9 C6 F2
+        BPL     OUTCH1       ;02BB 10 CF
+        RTI                  ;02BD 40  <-- $40 RTI; $60 RTS expected (bit 5)
+HTAB    .BYTE   $02, $C3, $03, $7E ;02BE 02 C3 03 7E
+HYEND   JSR     INIT1        ;02C2 20 8C 1E
+        CLI                  ;02C5 58
+        RTS                  ;02C6 60
+
+        .ORG    $4328
+INSTAL  LDX     #$00         ;4328 A2 00
+INST1   LDA     $4261,X      ;432A BD 61 42
+        STA     $0200,X      ;432D 9D 00 02
+        INX                  ;4330 E8
+        CPX     #$C7         ;4331 E0 C7
+        BNE     INST1        ;4333 D0 F5
+        LDA     #$20         ;4335 A9 20
+        STA     $275C        ;4337 8D 5C 27  SAVE: JMP DUMPT -> JSR
+        JMP     $4065        ;433A 4C 65 40
+INST2   LDA     #$02         ;433D A9 02
+        JMP     INST4        ;433F 4C 44 43
+INST3   LDA     #$03         ;4342 A9 03
+INST4   STA     $275E        ;4344 8D 5E 27  SAVE target page
+        STA     $432F        ;4347 8D 2F 43  copy target page
+        STA     $4278        ;434A 8D 78 42  page of instruction at 0215
+        STA     $427D        ;434D 8D 7D 42  page of instruction at 021A
+        STA     $4283        ;4350 8D 83 42  page of instruction at 0220
+        STA     $4289        ;4353 8D 89 42  page of instruction at 0226
+        STA     $428F        ;4356 8D 8F 42  page of instruction at 022C
+        STA     $4295        ;4359 8D 95 42  page of instruction at 0232
+        STA     $42AB        ;435C 8D AB 42  page of instruction at 0248
+        STA     $42B1        ;435F 8D B1 42  page of instruction at 024E
+        STA     $42B7        ;4362 8D B7 42  page of instruction at 0254
+        STA     $42BE        ;4365 8D BE 42  page of instruction at 025B
+        STA     $42C7        ;4368 8D C7 42  page of instruction at 0264
+        STA     $42D8        ;436B 8D D8 42  page of instruction at 0275
+        STA     $42DC        ;436E 8D DC 42  page of instruction at 0279
+        STA     $42F3        ;4371 8D F3 42  page of instruction at 0290
+        STA     $42FC        ;4374 8D FC 42  page of instruction at 0299
+        STA     $42C1        ;4377 8D C1 42  page of instruction at 025E
+        JMP     INSTAL       ;437A 4C 28 43
+        .BYTE   $83          ;437D 83  last byte (not used)
+
+        .END

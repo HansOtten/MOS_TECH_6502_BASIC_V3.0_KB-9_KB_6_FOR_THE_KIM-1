@@ -1,0 +1,16 @@
+The newer KIM-1 BASIC is recovered: 9086 bytes at $2000 with checksum OK, in KB9-9086.BIN. It was combined from your recordings, and the two bytes the tool could only call uncertain both match your KB9V01A version.
+
+Why kb9sn233.wav didn’t convert at first: the 3600 Hz tone comes out about 7 dB weaker than the 2400 Hz tone. That points to a cassette player whose tape head isn’t aligned (azimuth) with the recorder that made the tape. During the high-tone parts the signal nearly disappeared, so the decoder mostly heard the low tone. KIMTAPE now tries up to three steps of high-tone boost and keeps whichever gives the cleanest data. A clean recording passes on the first try at no extra cost, and -En sets the boost by hand. All 27 regression tests still pass, and the update is pushed with a new kimtape.exe.
+
+Your three recordings of this tape:
+
+Recording	Result
+kb9sn233.wav (other PC)	boost 2 found automatically, 3 bad characters
+16bit.wav	16 bad characters, all in the overdriven start
+kb9233msi.wav (first PC, effects off)	boost 2, 1 wrong byte
+kb9sn233.wav + 16bit.wav	checksum OK, no byte decided by the checksum
+all three combined	same result, checksum OK
+
+Comparison with KB9V01A: as you expected, the versions are identical at the start. Of the first 8816 bytes only 17 differ: one byte at $2AEE, one at $41CC, and a 15-byte block at $4261–$426F. The newer version then adds 270 bytes at the end.
+
+About your quiet recording: quiet is fine. The decoder doesn’t care about level, and that recording was the cleanest of the three. Clipping and limiting do the harm. Both new-tape recordings needed the same 7 dB boost, which suggests the player you’re using for this tape has its head out of line. If its azimuth screw is reachable, adjusting it for the brightest sound should make every tape decode cleanly on the first pass.
