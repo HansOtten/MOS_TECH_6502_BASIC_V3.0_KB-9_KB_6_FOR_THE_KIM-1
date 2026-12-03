@@ -104,5 +104,3 @@ My V1.1 KB-9 for the KIM-1 has this bug. In KB9SN233 the bug has been fixed!
 **The extra code**
 
 I disassembled the extra code after $4260. It consists of a template Hypertape routine, a patch to the JSR $1800 (the KIM audio dump routine) at $275C, a routine that moves Hypertape to $0200 or $0300, and patches to Hypertape for the page it lands on.
-
-[See the KB-9 page for the dumps and the source code of the Hypertape extension](http://retro.hansotten.nl/6502-sbc/kim-1-manuals-and-software/kim-1-software/microsoft-kb-9-basic/kb-9-downloads/).
