@@ -5,7 +5,7 @@ MOS Technology 6502, 9 DIGIT BASIC by MICROSOFT, Copyright 1977
 
 Inside the binary you can find the version number: V1.1.
 
-![KB-9 cassette](http://retro.hansotten.nl/wp-content/uploads/2021/11/cassettemsbasic.jpg)
+![KB-9 cassette](KB9%20V1.1%2001/cassettemsbasic.jpg)
 *KB-9 cassette*
 
 In 1978 I bought KB-9 for my KIM-1. It came from Johnson Computers, a distributor for Microsoft.
@@ -44,7 +44,7 @@ I had never seen another dump of KB-9. A photo of an audio cassette showed up, b
 
 Until this summer! My friend Gerben Voort found an Elektor Junior, and with it came some audio cassettes. One of them is a KB-9 tape!
 
-![KB-9 tape serial number 233](http://retro.hansotten.nl/wp-content/uploads/2026/11/kb9-sn233-1024x683.jpg)
+![KB-9 tape serial number 233](KB9%20v1.1%20101/kb9%20sn233.jpg)
 
 The label states $2000-$437D, which is larger than my original version. Is that a different version?
 
@@ -56,13 +56,13 @@ In October I visited Gerben and he lent me the tape. I also got a cassette playe
 
 Then I spent several days dumping the tape directly to the PC as a WAV file. I fought with dirty recorder heads, with the PC resetting the microphone input options (which did horrible things to the audio), and with learning Audacity to export a WAV file suitable for the old KIMTAPE running in DOSBox (it is too old for a modern PC). And it kept on failing!
 
-![KB-9 tape in Audacity](http://retro.hansotten.nl/wp-content/uploads/2026/11/screenshot-KB9-tape.jpg)
+![KB-9 tape in Audacity](KB9%20v1.1%20101/screenshot%20KB9%20tape.jpg)
 
 So I made [a new version of KIMTAPE in Free Pascal](https://github.com/HansOtten/KIM-1-Tape-audio-conversion). It is also a command-line utility, but cross-platform, and with much more powerful routines to detect the bytes in the audio.
 
 In the end, a combination of three different recordings on two PCs, varying volume and tone control, and the power of the new KIMTAPE resulted in a dump with a correct checksum.
 
-![KIMTAPE output for the KB-9 tape](http://retro.hansotten.nl/wp-content/uploads/2026/11/screenshot-KB9-kimtape-1024x522.jpg)
+![KIMTAPE output for the KB-9 tape](KB9%20v1.1%20101/screenshot%20KB9%20%20kimtape.jpg)
 
 **The second dump**
 
@@ -70,7 +70,7 @@ I named the second dump KB9SN233. I loaded it into the KIM-1 Simulator and it ru
 
 The next step was to see what had changed. WinMerge showed the differences between the two versions. As expected, KB9SN233 has extra bytes at the end.
 
-![Differences between KB9V11AA and KB9SN233](http://retro.hansotten.nl/wp-content/uploads/2026/11/sn233-diff-with-fixes-1024x329.jpg)
+![Differences between KB9V11AA and KB9SN233](KB9%20v1.1%20101/sn233%20diff%20with%20fixes.jpg)
 
 But as you can see, two other bytes were different. Both had bit 5 flipped. The checksum was OK, but the two bytes were wrong.
 
