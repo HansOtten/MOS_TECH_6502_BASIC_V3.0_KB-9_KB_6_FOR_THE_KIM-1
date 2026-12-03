@@ -17,10 +17,11 @@ One source file, a mixture of the original MICOSOFT code and the reconstruction 
 Can be assembled with a simple MOS Technology syntax assembler such as ptasm. 
 
 # Derived from:
+```
 https://github.com/microsoft/BASIC-M6502/blob/main/m6502.asm
 https://github.com/mist64/msbasic
-
-# Session
+```
+# Example session
 ```
 KIM
 0000 00 2000
